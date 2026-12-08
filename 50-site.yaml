@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: yagolangsite
+  namespace: yatest
+  labels:
+    app: yagolangsite
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: yagolangsite
+  template:
+    metadata:
+      labels:
+        app: yagolangsite
+    spec:
+      containers:
+        - name: yagolangsite
+          image: yeasy/simple-web
+          ports:
+            - containerPort: 80
+---
+apiVersion: v1
+kind: Service
+metadata:
+  namespace: yatest
+  name: yagolangsite-service
+  labels:
+    app: yagolangsite
+spec:
+  type: LoadBalancer
+  ports:
+  - name: http
+    port: 80
+    protocol: TCP
+    targetPort: 80
+  selector:
+    app: yagolangsite
+  sessionAffinity: None
