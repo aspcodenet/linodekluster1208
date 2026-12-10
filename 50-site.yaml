@@ -17,9 +17,22 @@ spec:
     spec:
       containers:
         - name: yagolangsite
-          image: yeasy/simple-web
+          image: stefanholmberg/gohockey261020
           ports:
             - containerPort: 80
+          env:
+            - name: DB_SERVER
+              value: mysqlserver1
+            - name: DB_PORT
+              value: "3306"
+            - name: DB_USERNAME
+              value: root
+            - name: DB_PASSWORD
+              value: hejsan123
+            - name: DB_DATABASE
+              value: hockey
+            - name: DB_FILE
+              value: ""
 ---
 apiVersion: v1
 kind: Service
