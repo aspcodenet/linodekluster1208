@@ -19,7 +19,7 @@ spec:
         - name: yagolangsite
           image: stefanholmberg/gohockey261020
           ports:
-            - containerPort: 80
+            - containerPort: 8080
           env:
             - name: DB_SERVER
               value: mysqlserver1
@@ -47,7 +47,7 @@ spec:
   - name: http
     port: 80
     protocol: TCP
-    targetPort: 80
+    targetPort: 8080
   selector:
     app: yagolangsite
   sessionAffinity: None
