@@ -9,7 +9,7 @@ spec:
       namespace: kube-system
       sectionName: web
   hostnames:
-    - its2.systementor.se
+    - stefansapi1215.chickenkiller.com
   rules:
     - matches:
         - path:
@@ -30,7 +30,7 @@ spec:
       namespace: kube-system
       sectionName: web
   hostnames:
-    - bla.todo.se
+    - easy1215.chickenkiller.com
   rules:
     - matches:
         - path:
