@@ -1,0 +1,64 @@
+# Deploy to Linode Kubernetes (LKE)
+
+This is plain Kubernetes. It is not K3s. So use the Traefik Helm chart, not `HelmChartConfig`.
+
+## 1. Install the Gateway API CRDs
+
+```bash
+kubectl apply -f https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.2.1/standard-install.yaml
+```
+
+Check that the CRDs exist:
+
+```bash
+kubectl get crd | grep gateway.networking.k8s.io
+```
+
+## 2. Install Traefik with the Gateway API enabled
+
+```bash
+helm repo add traefik https://traefik.github.io/charts
+helm repo update
+helm install traefik traefik/traefik -n kube-system -f traefik-values.yaml
+```
+
+Check the Gateway and the external IP:
+
+```bash
+kubectl get gateway -n kube-system
+kubectl get svc traefik -n kube-system
+```
+
+On LKE, the service is type `LoadBalancer` and gets an external IP from a Linode NodeBalancer.
+
+## 3. Apply the app files
+
+```bash
+kubectl apply -f 01-namespace.yaml \
+  -f 10-pvc.yaml \
+  -f 20-mysql.yaml \
+  -f 50-site.yaml \
+  -f 60-site2.yaml \
+  -f 70-routes.yaml
+```
+
+Do not apply `kubeconfig.yaml`. It is a client config, not a Kubernetes object.
+Use it with `KUBECONFIG=./kubeconfig.yaml` or `--kubeconfig ./kubeconfig.yaml`.
+
+## 4. Point DNS to the external IP
+
+- `its2.systementor.se` and `bla.todo.se` must point to the external IP of the Traefik service.
+- Open ports 80 and 443 in the Linode firewall (Cloud Firewall), if you use one.
+
+## 5. Check the routes
+
+```bash
+kubectl get httproute -n yatest
+kubectl describe httproute sites -n yatest
+```
+
+The route status must show `Accepted: True`.
+
+## HTTPS (optional)
+
+The Gateway only has an HTTP listener on port 80. For HTTPS, add a `websecure` listener on port 443 with a TLS certificate (for example with cert-manager), and add a `tls` block to the Gateway.

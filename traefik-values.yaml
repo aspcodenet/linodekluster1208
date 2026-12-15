@@ -1,0 +1,16 @@
+# Traefik Helm values for Linode Kubernetes (LKE).
+# Install with:
+#   helm install traefik traefik/traefik -n kube-system -f traefik-values.yaml
+providers:
+  kubernetesGateway:
+    enabled: true
+gateway:
+  enabled: true
+  name: traefik-gateway
+  namespace: kube-system
+  listeners:
+    web:
+      port: 8000
+      protocol: HTTP
+      namespacePolicy:
+        from: All
