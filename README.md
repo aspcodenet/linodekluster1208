@@ -5,13 +5,13 @@ This is plain Kubernetes. It is not K3s. So use the Traefik Helm chart, not `Hel
 ## 1. Install the Gateway API CRDs
 
 ```bash
-kubectl apply -f https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.2.1/standard-install.yaml
+kubectl --kubeconfig ./kubeconfig.yaml apply -f https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.2.1/standard-install.yaml
 ```
 
 Check that the CRDs exist:
 
 ```bash
-kubectl get crd | grep gateway.networking.k8s.io
+kubectl --kubeconfig ./kubeconfig.yaml get crd | grep gateway.networking.k8s.io
 ```
 
 ## 2. Install Traefik with the Gateway API enabled
@@ -19,14 +19,16 @@ kubectl get crd | grep gateway.networking.k8s.io
 ```bash
 helm repo add traefik https://traefik.github.io/charts
 helm repo update
-helm install traefik traefik/traefik -n kube-system -f traefik-values.yaml
+helm install traefik traefik/traefik -n kube-system -f traefik-values.yaml --kubeconfig ./kubeconfig.yaml
 ```
+
+On Windows, use `./helm.exe` instead of `helm`.
 
 Check the Gateway and the external IP:
 
 ```bash
-kubectl get gateway -n kube-system
-kubectl get svc traefik -n kube-system
+kubectl --kubeconfig ./kubeconfig.yaml get gateway -n kube-system
+kubectl --kubeconfig ./kubeconfig.yaml get svc traefik -n kube-system
 ```
 
 On LKE, the service is type `LoadBalancer` and gets an external IP from a Linode NodeBalancer.
@@ -34,7 +36,7 @@ On LKE, the service is type `LoadBalancer` and gets an external IP from a Linode
 ## 3. Apply the app files
 
 ```bash
-kubectl apply -f 01-namespace.yaml \
+kubectl --kubeconfig ./kubeconfig.yaml apply -f 01-namespace.yaml \
   -f 10-pvc.yaml \
   -f 20-mysql.yaml \
   -f 50-site.yaml \
@@ -43,7 +45,7 @@ kubectl apply -f 01-namespace.yaml \
 ```
 
 Do not apply `kubeconfig.yaml`. It is a client config, not a Kubernetes object.
-Use it with `KUBECONFIG=./kubeconfig.yaml` or `--kubeconfig ./kubeconfig.yaml`.
+Use it with `--kubeconfig ./kubeconfig.yaml` on every `helm` and `kubectl` command.
 
 ## 4. Point DNS to the external IP
 
@@ -53,8 +55,8 @@ Use it with `KUBECONFIG=./kubeconfig.yaml` or `--kubeconfig ./kubeconfig.yaml`.
 ## 5. Check the routes
 
 ```bash
-kubectl get httproute -n yatest
-kubectl describe httproute sites -n yatest
+kubectl --kubeconfig ./kubeconfig.yaml get httproute -n yatest
+kubectl --kubeconfig ./kubeconfig.yaml describe httproute sites -n yatest
 ```
 
 The route status must show `Accepted: True`.
