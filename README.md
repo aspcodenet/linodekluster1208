@@ -4,8 +4,10 @@ This is plain Kubernetes. It is not K3s. So use the Traefik Helm chart, not `Hel
 
 ## 1. Install the Gateway API CRDs
 
+Traefik v3.8 needs Gateway API CRDs v1.7.0 or later. Older CRDs (for example v1.2.1) make the Traefik Gateway provider fail, and then the Gateway and routes stay `Unknown` / `404`.
+
 ```bash
-kubectl --kubeconfig ./kubeconfig.yaml apply -f https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.2.1/standard-install.yaml
+kubectl --kubeconfig ./kubeconfig.yaml apply --server-side -f https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.7.0/standard-install.yaml
 ```
 
 Check that the CRDs exist:
@@ -13,6 +15,8 @@ Check that the CRDs exist:
 ```bash
 kubectl --kubeconfig ./kubeconfig.yaml get crd | grep gateway.networking.k8s.io
 ```
+
+You must see `tcproutes`, `tlsroutes`, `referencegrants`, `backendtlspolicies` and `listenersets` in the list.
 
 ## 2. Install Traefik with the Gateway API enabled
 
@@ -32,6 +36,9 @@ kubectl --kubeconfig ./kubeconfig.yaml get svc traefik -n kube-system
 ```
 
 On LKE, the service is type `LoadBalancer` and gets an external IP from a Linode NodeBalancer.
+
+
+
 
 ## 3. Apply the app files
 
