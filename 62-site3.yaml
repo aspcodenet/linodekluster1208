@@ -1,0 +1,54 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: jul
+  namespace: yatest
+  labels:
+    app: jul
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: jul
+  template:
+    metadata:
+      labels:
+        app: jul
+    spec:
+      containers:
+        - name: jul
+          image: stefanholmberg/ubmgoserver21
+          ports:
+            - containerPort: 8090
+          env:
+            - name: FAVORITE_1 
+              value: Stefan
+            - name: FAVORITE_2
+              value: Mr Bean
+            - name: FAVORITE_3
+              value: Test123
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  namespace: yatest
+  name: jul-service
+  labels:
+    app: jul
+spec:
+  type: ClusterIP
+  ports:
+  - name: http
+    port: 80
+    protocol: TCP
+    targetPort: 8090
+  selector:
+    app: jul
+  sessionAffinity: None
+
+
+
+
+
+  
